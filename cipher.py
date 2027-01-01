@@ -68,9 +68,8 @@ def decrypt_autokey(text, key):
     return result
 
 # ==========================================
-# 4. Playfair Cipher
+# 4. Playfair Cipher - Implemented by Eman
 # ==========================================
-# Playfair matrix generation - Implemented by Eman
 def generate_playfair_matrix(key):
     key = key.upper().replace("J", "I")
     matrix, seen = [], set()
@@ -110,11 +109,11 @@ def encrypt_playfair(text, key):
     for i in range(0, len(prepared), 2):
         r1, c1 = find_pos(matrix, prepared[i])
         r2, c2 = find_pos(matrix, prepared[i+1])
-        if r1 == r2:  # Same row -> shift right
+        if r1 == r2:
             result += matrix[r1][(c1+1)%5] + matrix[r2][(c2+1)%5]
-        elif c1 == c2:  # Same column -> shift down
+        elif c1 == c2:
             result += matrix[(r1+1)%5][c1] + matrix[(r2+1)%5][c2]
-        else:  # Rectangle -> swap columns
+        else:
             result += matrix[r1][c2] + matrix[r2][c1]
     return result
 
@@ -126,25 +125,21 @@ def decrypt_playfair(text, key):
     for i in range(0, len(text), 2):
         r1, c1 = find_pos(matrix, text[i])
         r2, c2 = find_pos(matrix, text[i+1])
-        if r1 == r2:  # Same row -> shift left
+        if r1 == r2:
             result += matrix[r1][(c1-1)%5] + matrix[r2][(c2-1)%5]
-        elif c1 == c2:  # Same column -> shift up
+        elif c1 == c2:
             result += matrix[(r1-1)%5][c1] + matrix[(r2-1)%5][c2]
-        else:  # Rectangle -> swap columns
+        else:
             result += matrix[r1][c2] + matrix[r2][c1]
     return result
 
-# ==========================================
-# Playfair Padding Cleanup - Implemented by Eman
-# Removes only the X padding added by Playfair
-# Works for odd/even lengths and preserves original X letters
-# ==========================================
+# Playfair padding cleanup - Implemented by Eman
+# Removes only the X padding added by Playfair and trims to original length
 def clean_playfair_padding(text, original_letters_count=None):
     text = text.upper()
     result = []
     i = 0
     while i < len(text):
-        # Remove X inserted between two identical letters (e.g., LXL -> LL)
         if (text[i] == 'X' and
             result and
             i + 1 < len(text) and
@@ -155,12 +150,8 @@ def clean_playfair_padding(text, original_letters_count=None):
         i += 1
     result = "".join(result)
 
-    # Remove trailing X padding if the length exceeds the original length
-    if original_letters_count is not None:
-        if len(result) > original_letters_count and result.endswith('X'):
-            result = result[:-1]
-    else:
-        if len(result) % 2 != 0 and result.endswith('X'):
-            result = result[:-1]
+    # If length is greater than original, cut to exact original length - Eman
+    if original_letters_count is not None and len(result) > original_letters_count:
+        result = result[:original_letters_count]
 
     return result
