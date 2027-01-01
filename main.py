@@ -6,7 +6,7 @@ from cipher import (
     clean_playfair_padding
 )
 
-# Input validation (at least 10 letters, spaces not counted) - Eman (Testing Lead)
+# Input validation (at least 10 letters, spaces not counted) - Eman
 def validate_input(text):
     letters_only = "".join(c for c in text if c.isalpha())
     if len(letters_only) < 10:
@@ -14,14 +14,22 @@ def validate_input(text):
         return False
     return True
 
+# Validate Autokey key length (must be at least 2 letters) - Eman
+def validate_autokey_key(key):
+    key_clean = key.strip()
+    if len(key_clean) < 2:
+        print("\n Error: Autokey key must be at least 2 letters (e.g., CIPHER, KEY).")
+        print("   (Using a single letter like 'z' with Playfair causes decryption failure.)")
+        return False
+    return True
+
 if __name__ == "__main__":
     plaintext = input("Enter plaintext (at least 10 letters): ")
 
-    # Validate input before encryption - Eman
+    # Validate input - Eman
     if not validate_input(plaintext):
         exit()
 
-    # Save original letter count for Playfair padding cleanup - Eman
     original_letters_count = len("".join(c for c in plaintext if c.isalpha()))
 
     try:
@@ -32,6 +40,11 @@ if __name__ == "__main__":
 
     vigenere_key = input("Enter Vigenère key (e.g., SECRET): ")
     autokey_key = input("Enter Autokey key (e.g., CIPHER): ")
+
+    # Validate Autokey key length - Eman
+    if not validate_autokey_key(autokey_key):
+        exit()
+
     playfair_key = input("Enter Playfair key (e.g., MONARCHY): ")
 
     print("\n" + "=" * 55)
@@ -68,7 +81,7 @@ if __name__ == "__main__":
     d1 = decrypt_shift(d2, caesar_key)
     print(f"\n[Decrypt 1] Caesar⁻¹:\n    {d1}")
 
-    # Clean Playfair X padding (handles all cases) - Eman
+    # Clean Playfair X padding - Eman
     recovered = clean_playfair_padding(d1, original_letters_count)
 
     print("\n" + "=" * 55)
