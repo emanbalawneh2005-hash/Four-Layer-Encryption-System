@@ -131,7 +131,7 @@ def decrypt_playfair(text, key):
     return result
 
 # ==========================================
-# Clean Playfair Padding (إزالة X المضافة)
+# Clean Playfair Padding - implemented by eman
 # ==========================================
 def clean_playfair_padding(text):
     result = ""
