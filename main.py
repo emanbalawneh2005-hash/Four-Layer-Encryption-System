@@ -1,0 +1,58 @@
+from cipher import (
+    encrypt_shift, decrypt_shift,
+    encrypt_vigenere, decrypt_vigenere,
+    encrypt_autokey, decrypt_autokey,
+    encrypt_playfair, decrypt_playfair,
+    clean_playfair_padding
+)
+
+if __name__ == "__main__":
+    plaintext = input("enter plaintext :")
+    #"KEEPALLDATASAFE"
+
+    # keys
+    caesar_key = int(input("enter caesar key (e.g,3): "))
+    vigenere_key = input("enter vigenere key (e.g, SECRET): ")
+    autokey_key = input("enter autokey (e.g , CIPHER): ")
+    playfair_key = input("enter playfair (e.g , MONARCHY): ")
+
+    print("=" * 55)
+    print("Plaintext:", plaintext)
+    print("=" * 55)
+
+    # ---------- ENCRYPTION ----------
+    c1 = encrypt_shift(plaintext, caesar_key)
+    print(f"\n[1] Caesar (key={caesar_key}):\n    {c1}")
+
+    c2 = encrypt_vigenere(c1, vigenere_key)
+    print(f"\n[2] Vigenère (key={vigenere_key}):\n    {c2}")
+
+    c3 = encrypt_autokey(c2, autokey_key)
+    print(f"\n[3] Autokey (key={autokey_key}):\n    {c3}")
+
+    c4 = encrypt_playfair(c3, playfair_key)
+    print(f"\n[4] Playfair (key={playfair_key}):\n    {c4}")
+
+    print("\n" + "=" * 55)
+    print("FINAL CIPHERTEXT:", c4)
+    print("=" * 55)
+
+    # ---------- DECRYPTION ----------
+    d4 = decrypt_playfair(c4, playfair_key)
+    print(f"\n[Decrypt 4] Playfair⁻¹:\n    {d4}")
+
+    d3 = decrypt_autokey(d4, autokey_key)
+    print(f"\n[Decrypt 3] Autokey⁻¹:\n    {d3}")
+
+    d2 = decrypt_vigenere(d3, vigenere_key)
+    print(f"\n[Decrypt 2] Vigenère⁻¹:\n    {d2}")
+
+    d1 = decrypt_shift(d2, caesar_key)
+    print(f"\n[Decrypt 1] Caesar⁻¹:\n    {d1}")
+
+    # Playfair clean x 
+    recovered = clean_playfair_padding(d1)
+
+    print("\n" + "=" * 55)
+    print("RECOVERED PLAINTEXT:", recovered)
+    print("=" * 55)
