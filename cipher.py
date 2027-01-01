@@ -8,6 +8,7 @@ def encrypt_shift(text, key):
     for char in text:
         if char.isalpha():
             base = 65 if char.isupper() else 97
+            # Formula: (P + K) % 26
             result += chr((ord(char) - base + key) % 26 + base)
         else:
             result += char
@@ -67,8 +68,9 @@ def decrypt_autokey(text, key):
     return result
 
 # ==========================================
-# 4. Playfair Cipher implementationed by eman
+# 4. Playfair Cipher
 # ==========================================
+# Playfair matrix generation - Implemented by Eman
 def generate_playfair_matrix(key):
     key = key.upper().replace("J", "I")
     matrix, seen = [], set()
@@ -87,6 +89,7 @@ def find_pos(matrix, char):
             return r, row.index(char)
     return None
 
+# Playfair encryption (handles repeated letters and odd lengths with X padding) - Eman
 def encrypt_playfair(text, key):
     matrix = generate_playfair_matrix(key)
     text = text.upper().replace("J", "I").replace(" ", "")
@@ -107,14 +110,15 @@ def encrypt_playfair(text, key):
     for i in range(0, len(prepared), 2):
         r1, c1 = find_pos(matrix, prepared[i])
         r2, c2 = find_pos(matrix, prepared[i+1])
-        if r1 == r2:
+        if r1 == r2:  # Same row -> shift right
             result += matrix[r1][(c1+1)%5] + matrix[r2][(c2+1)%5]
-        elif c1 == c2:
+        elif c1 == c2:  # Same column -> shift down
             result += matrix[(r1+1)%5][c1] + matrix[(r2+1)%5][c2]
-        else:
+        else:  # Rectangle -> swap columns
             result += matrix[r1][c2] + matrix[r2][c1]
     return result
 
+# Playfair decryption (reverses the encryption rules) - Eman
 def decrypt_playfair(text, key):
     matrix = generate_playfair_matrix(key)
     text = text.upper().replace("J", "I").replace(" ", "")
@@ -122,27 +126,41 @@ def decrypt_playfair(text, key):
     for i in range(0, len(text), 2):
         r1, c1 = find_pos(matrix, text[i])
         r2, c2 = find_pos(matrix, text[i+1])
-        if r1 == r2:
+        if r1 == r2:  # Same row -> shift left
             result += matrix[r1][(c1-1)%5] + matrix[r2][(c2-1)%5]
-        elif c1 == c2:
+        elif c1 == c2:  # Same column -> shift up
             result += matrix[(r1-1)%5][c1] + matrix[(r2-1)%5][c2]
-        else:
+        else:  # Rectangle -> swap columns
             result += matrix[r1][c2] + matrix[r2][c1]
     return result
 
 # ==========================================
-# Clean Playfair Padding - implemented by eman
+# Playfair Padding Cleanup - Implemented by Eman
+# Removes only the X padding added by Playfair
+# Works for odd/even lengths and preserves original X letters
 # ==========================================
-def clean_playfair_padding(text):
-    result = ""
+def clean_playfair_padding(text, original_letters_count=None):
+    text = text.upper()
+    result = []
     i = 0
     while i < len(text):
-        if i + 1 < len(text) and text[i] == text[i+1] and text[i+1] == 'X':
-            result += text[i]
-            i += 2
-        else:
-            result += text[i]
+        # Remove X inserted between two identical letters (e.g., LXL -> LL)
+        if (text[i] == 'X' and
+            result and
+            i + 1 < len(text) and
+            text[i+1] == result[-1]):
             i += 1
-    if result.endswith('X'):
-        result = result[:-1]
+            continue
+        result.append(text[i])
+        i += 1
+    result = "".join(result)
+
+    # Remove trailing X padding if the length exceeds the original length
+    if original_letters_count is not None:
+        if len(result) > original_letters_count and result.endswith('X'):
+            result = result[:-1]
+    else:
+        if len(result) % 2 != 0 and result.endswith('X'):
+            result = result[:-1]
+
     return result
