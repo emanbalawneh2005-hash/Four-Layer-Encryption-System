@@ -67,7 +67,7 @@ def decrypt_autokey(text, key):
     return result
 
 # ==========================================
-# 4. Playfair Cipher
+# 4. Playfair Cipher implementationed by eman
 # ==========================================
 def generate_playfair_matrix(key):
     key = key.upper().replace("J", "I")
