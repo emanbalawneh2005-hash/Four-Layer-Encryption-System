@@ -6,8 +6,8 @@ from cipher import (
     clean_playfair_padding
 )
 
+# Input validation (at least 10 letters, spaces not counted) - Eman (Testing Lead)
 def validate_input(text):
-    # نحسب الحروف فقط بدون مسافات أو رموز
     letters_only = "".join(c for c in text if c.isalpha())
     if len(letters_only) < 10:
         print("\n Error: Phrase must contain at least 10 letters (spaces not counted).")
@@ -17,11 +17,13 @@ def validate_input(text):
 if __name__ == "__main__":
     plaintext = input("Enter plaintext (at least 10 letters): ")
 
-    #  if the user enter number or plain text too short :التحقق من صحة الإدخال
+    # Validate input before encryption - Eman
     if not validate_input(plaintext):
         exit()
 
-    # Keys
+    # Save original letter count for Playfair padding cleanup - Eman
+    original_letters_count = len("".join(c for c in plaintext if c.isalpha()))
+
     try:
         caesar_key = int(input("Enter Caesar key (e.g., 3): "))
     except ValueError:
@@ -66,8 +68,8 @@ if __name__ == "__main__":
     d1 = decrypt_shift(d2, caesar_key)
     print(f"\n[Decrypt 1] Caesar⁻¹:\n    {d1}")
 
-    # Playfair clean X padding
-    recovered = clean_playfair_padding(d1)
+    # Clean Playfair X padding (handles all cases) - Eman
+    recovered = clean_playfair_padding(d1, original_letters_count)
 
     print("\n" + "=" * 55)
     print("RECOVERED PLAINTEXT:", recovered)
