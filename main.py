@@ -6,17 +6,33 @@ from cipher import (
     clean_playfair_padding
 )
 
+def validate_input(text):
+    # نحسب الحروف فقط بدون مسافات أو رموز
+    letters_only = "".join(c for c in text if c.isalpha())
+    if len(letters_only) < 10:
+        print("\n Error: Phrase must contain at least 10 letters (spaces not counted).")
+        return False
+    return True
+
 if __name__ == "__main__":
-    plaintext = input("enter plaintext :")
-    #"KEEPALLDATASAFE"
+    plaintext = input("Enter plaintext (at least 10 letters): ")
 
-    # keys
-    caesar_key = int(input("enter caesar key (e.g,3): "))
-    vigenere_key = input("enter vigenere key (e.g, SECRET): ")
-    autokey_key = input("enter autokey (e.g , CIPHER): ")
-    playfair_key = input("enter playfair (e.g , MONARCHY): ")
+    #  if the user enter number or plain text too short :التحقق من صحة الإدخال
+    if not validate_input(plaintext):
+        exit()
 
-    print("=" * 55)
+    # Keys
+    try:
+        caesar_key = int(input("Enter Caesar key (e.g., 3): "))
+    except ValueError:
+        print("\n Error: Caesar key must be a number.")
+        exit()
+
+    vigenere_key = input("Enter Vigenère key (e.g., SECRET): ")
+    autokey_key = input("Enter Autokey key (e.g., CIPHER): ")
+    playfair_key = input("Enter Playfair key (e.g., MONARCHY): ")
+
+    print("\n" + "=" * 55)
     print("Plaintext:", plaintext)
     print("=" * 55)
 
@@ -50,7 +66,7 @@ if __name__ == "__main__":
     d1 = decrypt_shift(d2, caesar_key)
     print(f"\n[Decrypt 1] Caesar⁻¹:\n    {d1}")
 
-    # Playfair clean x 
+    # Playfair clean X padding
     recovered = clean_playfair_padding(d1)
 
     print("\n" + "=" * 55)
