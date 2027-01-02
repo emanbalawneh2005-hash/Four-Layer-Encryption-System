@@ -18,7 +18,7 @@ def decrypt_shift(text, key):
     return encrypt_shift(text, -key)
 
 # ==========================================
-# 2. Vigenère Cipher
+# 2. Vigenère Cipher-Implemented by sara
 # ==========================================
 def encrypt_vigenere(text, key):
     text = text.upper().replace(" ", "")
@@ -41,7 +41,7 @@ def decrypt_vigenere(text, key):
     return result
 
 # ==========================================
-# 3. Autokey Cipher
+# 3. Autokey Cipher-Implemented by sara
 # ==========================================
 def encrypt_autokey(text, key):
     text = text.upper().replace(" ", "")
